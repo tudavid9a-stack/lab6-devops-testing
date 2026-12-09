@@ -1,0 +1,159 @@
+name: Lab 6 Testing & Static Analysis CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lab6-testing-pipeline:
+    name: Functional (Newman) + DAST (OWASP ZAP) + SAST (SonarQube)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies & Newman
+        run: |
+          npm install
+          npm install -g newman
+
+      - name: Start Sample API Server
+        run: |
+          node server.js > server.log 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/api/students > /dev/null; then
+              echo "API server is ready"
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/students
+
+      - name: Functional API Test (Postman / Newman CLI)
+        run: |
+          newman run Student-API-Tests.json \
+            --reporters cli,json \
+            --reporter-json-export newman-report.json
+
+      - name: DAST Security Scan (OWASP ZAP)
+        run: |
+          docker run -d --name zap --network host \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap.sh -daemon -host 127.0.0.1 -port 8080 \
+            -config api.addrs.addr.name=.* \
+            -config api.addrs.addr.regex=true \
+            -config api.disablekey=true
+
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:8080/JSON/core/view/version/ > /dev/null; then
+              echo "OWASP ZAP is ready"
+              break
+            fi
+            sleep 2
+          done
+
+          # Seed endpoints through ZAP proxy so Spider + Active Scan cover all routes
+          curl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/students" > /dev/null
+          curl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/students/SV001" > /dev/null
+          curl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/search?q=notfound" > /dev/null
+          curl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/debug" > /dev/null
+
+          SPIDER_ID=$(curl -sf "http://127.0.0.1:8080/JSON/spider/action/scan/?url=http://127.0.0.1:3000&maxChildren=10" | python3 -c "import sys,json; print(json.load(sys.stdin)['scan'])")
+          for i in $(seq 1 30); do
+            STATUS=$(curl -sf "http://127.0.0.1:8080/JSON/spider/view/status/?scanId=$SPIDER_ID" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])")
+            echo "Spider progress: $STATUS%"
+            [ "$STATUS" = "100" ] && break
+            sleep 2
+          done
+
+          ASCAN_ID=$(curl -sf "http://127.0.0.1:8080/JSON/ascan/action/scan/?url=http://127.0.0.1:3000" | python3 -c "import sys,json; print(json.load(sys.stdin)['scan'])")
+          for i in $(seq 1 60); do
+            STATUS=$(curl -sf "http://127.0.0.1:8080/JSON/ascan/view/status/?scanId=$ASCAN_ID" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])")
+            echo "Active scan progress: $STATUS%"
+            [ "$STATUS" = "100" ] && break
+            sleep 2
+          done
+
+          curl -sf "http://127.0.0.1:8080/OTHER/core/other/htmlreport/" -o zap-report.html
+          curl -sf "http://127.0.0.1:8080/JSON/core/view/alertsSummary/?baseurl=http://127.0.0.1:3000" -o zap-alerts.json
+          cat zap-alerts.json
+          echo ""
+          docker rm -f zap
+
+      - name: SAST Static Analysis (SonarQube)
+        run: |
+          docker run -d --name sonarqube -p 9000:9000 \
+            -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true \
+            sonarqube:lts-community
+
+          for i in $(seq 1 90); do
+            STATUS=$(curl -sf http://127.0.0.1:9000/api/system/status | python3 -c "import sys,json; print(json.load(sys.stdin).get('status',''))" 2>/dev/null || echo "")
+            echo "SonarQube status ($i): $STATUS"
+            [ "$STATUS" = "UP" ] && break
+            sleep 2
+          done
+
+          curl -sf -u admin:admin -X POST "http://127.0.0.1:9000/api/projects/create?project=devops-lab6&name=DevOps+Lab+6" > /dev/null
+          export SONAR_TOKEN=$(curl -sf -u admin:admin -X POST "http://127.0.0.1:9000/api/user_tokens/generate?name=ci-token" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+
+          docker run --rm --network host \
+            -v "${{ github.workspace }}:/usr/src" \
+            sonarsource/sonar-scanner-cli \
+            -Dsonar.projectKey=devops-lab6 \
+            -Dsonar.projectName="DevOps Lab 6 — Student API" \
+            -Dsonar.sources=server.js \
+            -Dsonar.host.url=http://127.0.0.1:9000 \
+            -Dsonar.token="$SONAR_TOKEN"
+
+          for i in $(seq 1 30); do
+            TASK_STATE=$(curl -sf -u "$SONAR_TOKEN:" "http://127.0.0.1:9000/api/ce/component?component=devops-lab6" | python3 -c "import sys,json; d=json.load(sys.stdin); cur=d.get('current') or {}; print(cur.get('status','PENDING'))")
+            echo "SonarQube CE task: $TASK_STATE"
+            [ "$TASK_STATE" = "SUCCESS" ] && break
+            sleep 2
+          done
+
+          python3 - << 'PYEOF'
+          import json, os, urllib.request, base64
+
+          token = os.environ['SONAR_TOKEN']
+          auth = base64.b64encode((token + ':').encode()).decode()
+          def get(url):
+            req = urllib.request.Request(url, headers={'Authorization': 'Basic ' + auth})
+            with urllib.request.urlopen(req) as r:
+              return json.loads(r.read().decode())
+
+          measures = get('http://127.0.0.1:9000/api/measures/component?component=devops-lab6&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots,duplicated_lines_density,ncloc')
+          issues = get('http://127.0.0.1:9000/api/issues/search?componentKeys=devops-lab6&ps=50')
+          hotspots = get('http://127.0.0.1:9000/api/hotspots/search?projectKey=devops-lab6&ps=50')
+          report = {'measures': measures, 'issues': issues, 'hotspots': hotspots}
+          with open('sonar-report.json', 'w', encoding='utf-8') as f:
+            json.dump(report, f, indent=2, ensure_ascii=False)
+          print('Measures:', json.dumps(measures.get('component', {}).get('measures', []), indent=2))
+          print('Issues count:', issues.get('total', 0), 'Hotspots count:', hotspots.get('paging', {}).get('total', 0))
+          PYEOF
+          docker rm -f sonarqube
+
+      - name: Stop API Server
+        if: always()
+        run: |
+          if [ -f server.pid ]; then kill $(cat server.pid) 2>/dev/null || true; fi
+
+      - name: Upload Newman, OWASP ZAP & SonarQube Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-reports
+          path: |
+            newman-report.json
+            zap-report.html
+            zap-alerts.json
+            sonar-report.json

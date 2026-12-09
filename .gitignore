@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.scannerwork/
+newman-report.json
+zap-report.html
+zap-alerts.json
+sonar-report.json
