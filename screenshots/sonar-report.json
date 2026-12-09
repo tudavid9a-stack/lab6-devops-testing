@@ -1,0 +1,122 @@
+{
+  "measures": {
+    "component": {
+      "key": "devops-lab6",
+      "name": "DevOps Lab 6 — Student API",
+      "qualifier": "TRK",
+      "measures": [
+        {
+          "metric": "vulnerabilities",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "security_hotspots",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "duplicated_lines_density",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "code_smells",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "bugs",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "ncloc",
+          "value": "66"
+        }
+      ]
+    }
+  },
+  "issues": {
+    "total": 0,
+    "p": 1,
+    "ps": 50,
+    "paging": {
+      "pageIndex": 1,
+      "pageSize": 50,
+      "total": 0
+    },
+    "effortTotal": 0,
+    "issues": [],
+    "components": [],
+    "facets": []
+  },
+  "hotspots": {
+    "paging": {
+      "pageIndex": 1,
+      "pageSize": 50,
+      "total": 2
+    },
+    "hotspots": [
+      {
+        "key": "AaJY8PEulJa82xXDKiSU",
+        "component": "devops-lab6:server.js",
+        "project": "devops-lab6",
+        "securityCategory": "insecure-conf",
+        "vulnerabilityProbability": "LOW",
+        "status": "TO_REVIEW",
+        "line": 6,
+        "message": "Make sure that enabling CORS is safe here.",
+        "author": "",
+        "creationDate": "2026-12-09T03:55:01+0000",
+        "updateDate": "2026-12-09T03:55:01+0000",
+        "textRange": {
+          "startLine": 6,
+          "endLine": 6,
+          "startOffset": 8,
+          "endOffset": 14
+        },
+        "flows": [],
+        "ruleKey": "javascript:S5122",
+        "messageFormattings": []
+      },
+      {
+        "key": "AaJY8PEulJa82xXDKiST",
+        "component": "devops-lab6:server.js",
+        "project": "devops-lab6",
+        "securityCategory": "others",
+        "vulnerabilityProbability": "LOW",
+        "status": "TO_REVIEW",
+        "line": 3,
+        "message": "Make sure disclosing the fingerprinting of this web technology is safe here.",
+        "author": "",
+        "creationDate": "2026-12-09T03:55:01+0000",
+        "updateDate": "2026-12-09T03:55:01+0000",
+        "textRange": {
+          "startLine": 3,
+          "endLine": 3,
+          "startOffset": 6,
+          "endOffset": 9
+        },
+        "flows": [],
+        "ruleKey": "javascript:S5689",
+        "messageFormattings": []
+      }
+    ],
+    "components": [
+      {
+        "key": "devops-lab6",
+        "qualifier": "TRK",
+        "name": "DevOps Lab 6 — Student API",
+        "longName": "DevOps Lab 6 — Student API"
+      },
+      {
+        "key": "devops-lab6:server.js",
+        "qualifier": "FIL",
+        "name": "server.js",
+        "longName": "server.js",
+        "path": "server.js"
+      }
+    ]
+  }
+}

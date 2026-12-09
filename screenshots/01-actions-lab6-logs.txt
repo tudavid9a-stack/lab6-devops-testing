@@ -1,0 +1,513 @@
+===== 5_Start Sample API Server.txt =====
+﻿2026-12-09T03:51:42.2818895Z ##[group]Run node server.js > server.log 2>&1 &
+2026-12-09T03:51:42.2819336Z [36;1mnode server.js > server.log 2>&1 &[0m
+2026-12-09T03:51:42.2819642Z [36;1mecho $! > server.pid[0m
+2026-12-09T03:51:42.2819909Z [36;1mfor i in $(seq 1 20); do[0m
+2026-12-09T03:51:42.2820282Z [36;1m  if curl -sf http://127.0.0.1:3000/api/students > /dev/null; then[0m
+2026-12-09T03:51:42.2820676Z [36;1m    echo "API server is ready"[0m
+2026-12-09T03:51:42.2820948Z [36;1m    break[0m
+2026-12-09T03:51:42.2821148Z [36;1m  fi[0m
+2026-12-09T03:51:42.2821340Z [36;1m  sleep 1[0m
+2026-12-09T03:51:42.2821534Z [36;1mdone[0m
+2026-12-09T03:51:42.2821772Z [36;1mcurl -sf http://127.0.0.1:3000/api/students[0m
+2026-12-09T03:51:42.2856346Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:51:42.2856616Z ##[endgroup]
+2026-12-09T03:51:43.3227598Z API server is ready
+2026-12-09T03:51:43.3319766Z {"success":true,"data":[{"id":"SV001","name":"Nguyen Van A","age":20,"grade":"K20"},{"id":"SV002","name":"Tran Thi B","age":21,"grade":"K20"},{"id":"SV003","name":"Le Van C","age":19,"grade":"K21"}],"total":3}
+
+
+===== 6_Functional API Test (Postman _ Newman CLI).txt =====
+﻿2026-12-09T03:51:43.3351043Z ##[group]Run newman run Student-API-Tests.json \
+2026-12-09T03:51:43.3351449Z [36;1mnewman run Student-API-Tests.json \[0m
+2026-12-09T03:51:43.3351958Z [36;1m  --reporters cli,json \[0m
+2026-12-09T03:51:43.3352268Z [36;1m  --reporter-json-export newman-report.json[0m
+2026-12-09T03:51:43.3384785Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:51:43.3385039Z ##[endgroup]
+2026-12-09T03:51:44.0872631Z newman
+2026-12-09T03:51:44.0872927Z 
+2026-12-09T03:51:44.0874683Z Student API Tests
+2026-12-09T03:51:44.0904546Z 
+2026-12-09T03:51:44.0905048Z → GET All Students
+2026-12-09T03:51:44.1180014Z   GET http://localhost:3000/api/students [200 OK, 477B, 20ms]
+2026-12-09T03:51:44.1347064Z   ✓  Status code is 200
+2026-12-09T03:51:44.1356801Z   ✓  Response has success field
+2026-12-09T03:51:44.1358948Z   ✓  Data is an array
+2026-12-09T03:51:44.1363775Z   ✓  Has at least 3 students
+2026-12-09T03:51:44.1367795Z   ✓  Response time < 200ms
+2026-12-09T03:51:44.1431311Z 
+2026-12-09T03:51:44.1431734Z → GET Student by ID
+2026-12-09T03:51:44.1520621Z   GET http://localhost:3000/api/students/SV001 [200 OK, 350B, 4ms]
+2026-12-09T03:51:44.1566354Z   ✓  Status code is 200
+2026-12-09T03:51:44.1571117Z   ✓  Returns correct student
+2026-12-09T03:51:44.1618399Z 
+2026-12-09T03:51:44.1618909Z → POST Create Student
+2026-12-09T03:51:44.1764241Z   POST http://localhost:3000/api/students [201 Created, 353B, 9ms]
+2026-12-09T03:51:44.1809090Z   ✓  Status code is 201
+2026-12-09T03:51:44.1812545Z   ✓  Returns created student
+2026-12-09T03:51:44.1888639Z 
+2026-12-09T03:51:44.1889136Z → GET Student Not Found (404)
+2026-12-09T03:51:44.1957199Z   GET http://localhost:3000/api/students/SV999 [404 Not Found, 321B, 2ms]
+2026-12-09T03:51:44.1998337Z   ✓  Status code is 404
+2026-12-09T03:51:44.2002801Z   ✓  Returns error message
+2026-12-09T03:51:44.2043026Z 
+2026-12-09T03:51:44.2043513Z → POST Missing Fields (Validation)
+2026-12-09T03:51:44.2118175Z   POST http://localhost:3000/api/students [400 Bad Request, 329B, 3ms]
+2026-12-09T03:51:44.2158289Z   ✓  Status code is 400
+2026-12-09T03:51:44.2290983Z 
+2026-12-09T03:51:44.2291627Z ┌─────────────────────────┬─────────────────┬─────────────────┐
+2026-12-09T03:51:44.2292397Z │                         │        executed │          failed │
+2026-12-09T03:51:44.2292963Z ├─────────────────────────┼─────────────────┼─────────────────┤
+2026-12-09T03:51:44.2293708Z │              iterations │               1 │               0 │
+2026-12-09T03:51:44.2294699Z ├─────────────────────────┼─────────────────┼─────────────────┤
+2026-12-09T03:51:44.2295737Z │                requests │               5 │               0 │
+2026-12-09T03:51:44.2297062Z ├─────────────────────────┼─────────────────┼─────────────────┤
+2026-12-09T03:51:44.2298151Z │            test-scripts │               5 │               0 │
+2026-12-09T03:51:44.2299052Z ├─────────────────────────┼─────────────────┼─────────────────┤
+2026-12-09T03:51:44.2299707Z │      prerequest-scripts │               0 │               0 │
+2026-12-09T03:51:44.2300365Z ├─────────────────────────┼─────────────────┼─────────────────┤
+2026-12-09T03:51:44.2300942Z │              assertions │              12 │               0 │
+2026-12-09T03:51:44.2301537Z ├─────────────────────────┴─────────────────┴─────────────────┤
+2026-12-09T03:51:44.2302112Z │ total run duration: 133ms                                   │
+2026-12-09T03:51:44.2302720Z ├─────────────────────────────────────────────────────────────┤
+2026-12-09T03:51:44.2303341Z │ total data received: 473B (approx)                          │
+2026-12-09T03:51:44.2303952Z ├─────────────────────────────────────────────────────────────┤
+2026-12-09T03:51:44.2304551Z │ average response time: 7ms [min: 2ms, max: 20ms, s.d.: 6ms] │
+2026-12-09T03:51:44.2305164Z └─────────────────────────────────────────────────────────────┘
+
+
+===== 7_DAST Security Scan (OWASP ZAP).txt =====
+﻿2026-12-09T03:51:44.2458161Z ##[group]Run docker run -d --name zap --network host \
+2026-12-09T03:51:44.2458639Z [36;1mdocker run -d --name zap --network host \[0m
+2026-12-09T03:51:44.2458977Z [36;1m  ghcr.io/zaproxy/zaproxy:stable \[0m
+2026-12-09T03:51:44.2459321Z [36;1m  zap.sh -daemon -host 127.0.0.1 -port 8080 \[0m
+2026-12-09T03:51:44.2459855Z [36;1m  -config api.addrs.addr.name=.* \[0m
+2026-12-09T03:51:44.2460176Z [36;1m  -config api.addrs.addr.regex=true \[0m
+2026-12-09T03:51:44.2460491Z [36;1m  -config api.disablekey=true[0m
+2026-12-09T03:51:44.2460755Z [36;1m[0m
+2026-12-09T03:51:44.2460946Z [36;1mfor i in $(seq 1 60); do[0m
+2026-12-09T03:51:44.2461336Z [36;1m  if curl -sf http://127.0.0.1:8080/JSON/core/view/version/ > /dev/null; then[0m
+2026-12-09T03:51:44.2461768Z [36;1m    echo "OWASP ZAP is ready"[0m
+2026-12-09T03:51:44.2462024Z [36;1m    break[0m
+2026-12-09T03:51:44.2462219Z [36;1m  fi[0m
+2026-12-09T03:51:44.2462402Z [36;1m  sleep 2[0m
+2026-12-09T03:51:44.2462590Z [36;1mdone[0m
+2026-12-09T03:51:44.2462800Z [36;1m[0m
+2026-12-09T03:51:44.2463124Z [36;1m# Seed endpoints through ZAP proxy so Spider + Active Scan cover all routes[0m
+2026-12-09T03:51:44.2463683Z [36;1mcurl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/students" > /dev/null[0m
+2026-12-09T03:51:44.2464234Z [36;1mcurl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/students/SV001" > /dev/null[0m
+2026-12-09T03:51:44.2464824Z [36;1mcurl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/search?q=notfound" > /dev/null[0m
+2026-12-09T03:51:44.2465384Z [36;1mcurl -s -x http://127.0.0.1:8080 "http://127.0.0.1:3000/api/debug" > /dev/null[0m
+2026-12-09T03:51:44.2465769Z [36;1m[0m
+2026-12-09T03:51:44.2466708Z [36;1mSPIDER_ID=$(curl -sf "http://127.0.0.1:8080/JSON/spider/action/scan/?url=http://127.0.0.1:3000&maxChildren=10" | python3 -c "import sys,json; print(json.load(sys.stdin)['scan'])")[0m
+2026-12-09T03:51:44.2467444Z [36;1mfor i in $(seq 1 30); do[0m
+2026-12-09T03:51:44.2468070Z [36;1m  STATUS=$(curl -sf "http://127.0.0.1:8080/JSON/spider/view/status/?scanId=$SPIDER_ID" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])")[0m
+2026-12-09T03:51:44.2468743Z [36;1m  echo "Spider progress: $STATUS%"[0m
+2026-12-09T03:51:44.2469029Z [36;1m  [ "$STATUS" = "100" ] && break[0m
+2026-12-09T03:51:44.2469296Z [36;1m  sleep 2[0m
+2026-12-09T03:51:44.2469491Z [36;1mdone[0m
+2026-12-09T03:51:44.2469669Z [36;1m[0m
+2026-12-09T03:51:44.2470228Z [36;1mASCAN_ID=$(curl -sf "http://127.0.0.1:8080/JSON/ascan/action/scan/?url=http://127.0.0.1:3000" | python3 -c "import sys,json; print(json.load(sys.stdin)['scan'])")[0m
+2026-12-09T03:51:44.2470869Z [36;1mfor i in $(seq 1 60); do[0m
+2026-12-09T03:51:44.2471470Z [36;1m  STATUS=$(curl -sf "http://127.0.0.1:8080/JSON/ascan/view/status/?scanId=$ASCAN_ID" | python3 -c "import sys,json; print(json.load(sys.stdin)['status'])")[0m
+2026-12-09T03:51:44.2472128Z [36;1m  echo "Active scan progress: $STATUS%"[0m
+2026-12-09T03:51:44.2472424Z [36;1m  [ "$STATUS" = "100" ] && break[0m
+2026-12-09T03:51:44.2472677Z [36;1m  sleep 2[0m
+2026-12-09T03:51:44.2472868Z [36;1mdone[0m
+2026-12-09T03:51:44.2473045Z [36;1m[0m
+2026-12-09T03:51:44.2473377Z [36;1mcurl -sf "http://127.0.0.1:8080/OTHER/core/other/htmlreport/" -o zap-report.html[0m
+2026-12-09T03:51:44.2474174Z [36;1mcurl -sf "http://127.0.0.1:8080/JSON/core/view/alertsSummary/?baseurl=http://127.0.0.1:3000" -o zap-alerts.json[0m
+2026-12-09T03:51:44.2474695Z [36;1mcat zap-alerts.json[0m
+2026-12-09T03:51:44.2474923Z [36;1mecho ""[0m
+2026-12-09T03:51:44.2475125Z [36;1mdocker rm -f zap[0m
+2026-12-09T03:51:44.2508520Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:51:44.2508803Z ##[endgroup]
+2026-12-09T03:51:44.3679149Z Unable to find image 'ghcr.io/zaproxy/zaproxy:stable' locally
+2026-12-09T03:51:44.7342303Z stable: Pulling from zaproxy/zaproxy
+2026-12-09T03:51:44.9052566Z 49e30b9de785: Pulling fs layer
+2026-12-09T03:51:44.9053278Z 866dd595acba: Pulling fs layer
+2026-12-09T03:51:44.9053816Z 94673a336890: Pulling fs layer
+2026-12-09T03:51:44.9055145Z 425333ba0ad4: Pulling fs layer
+2026-12-09T03:51:44.9055631Z b9c515a22848: Pulling fs layer
+2026-12-09T03:51:44.9056312Z de1ac0a49583: Pulling fs layer
+2026-12-09T03:51:44.9056708Z 30fc3c614b48: Pulling fs layer
+2026-12-09T03:51:44.9057140Z 5d1201b59587: Pulling fs layer
+2026-12-09T03:51:44.9057442Z a146975d2433: Pulling fs layer
+2026-12-09T03:51:44.9057866Z bdfa679b8853: Pulling fs layer
+2026-12-09T03:51:44.9058205Z 225d49f06b31: Pulling fs layer
+2026-12-09T03:51:44.9058725Z 4daaf3f33148: Pulling fs layer
+2026-12-09T03:51:44.9059139Z 03b4a5a08121: Pulling fs layer
+2026-12-09T03:51:44.9059553Z 4f4fb700ef54: Pulling fs layer
+2026-12-09T03:51:44.9059841Z d62dc27e0abd: Pulling fs layer
+2026-12-09T03:51:44.9060115Z b1dd3d113aab: Pulling fs layer
+2026-12-09T03:51:44.9060541Z 313bf7c2be6a: Pulling fs layer
+2026-12-09T03:51:44.9060943Z 585a37dd2ff3: Pulling fs layer
+2026-12-09T03:51:44.9061354Z 885fbf6326ca: Pulling fs layer
+2026-12-09T03:51:44.9061636Z cc245033826d: Pulling fs layer
+2026-12-09T03:51:44.9717848Z 4f4fb700ef54: Already exists
+2026-12-09T03:51:45.0788647Z 585a37dd2ff3: Download complete
+2026-12-09T03:51:45.0811411Z bdfa679b8853: Download complete
+2026-12-09T03:51:45.0830127Z 03b4a5a08121: Download complete
+2026-12-09T03:51:45.0831612Z b9c515a22848: Download complete
+2026-12-09T03:51:45.0837928Z 4daaf3f33148: Download complete
+2026-12-09T03:51:45.0842782Z 425333ba0ad4: Download complete
+2026-12-09T03:51:45.0852625Z de1ac0a49583: Download complete
+2026-12-09T03:51:45.0875371Z cc245033826d: Download complete
+2026-12-09T03:51:45.0887253Z 30fc3c614b48: Download complete
+2026-12-09T03:51:45.0897011Z 5d1201b59587: Download complete
+2026-12-09T03:51:45.0905080Z a146975d2433: Download complete
+2026-12-09T03:51:45.0920910Z 885fbf6326ca: Download complete
+2026-12-09T03:51:45.0931583Z d62dc27e0abd: Download complete
+2026-12-09T03:51:45.1747095Z 94673a336890: Download complete
+2026-12-09T03:51:45.3768151Z b1dd3d113aab: Download complete
+2026-12-09T03:51:45.3792738Z 313bf7c2be6a: Download complete
+2026-12-09T03:51:45.5717493Z 49e30b9de785: Download complete
+2026-12-09T03:51:46.7050922Z b1dd3d113aab: Pull complete
+2026-12-09T03:51:47.4705699Z 225d49f06b31: Download complete
+2026-12-09T03:51:49.0711864Z 866dd595acba: Download complete
+2026-12-09T03:51:58.9017531Z 866dd595acba: Pull complete
+2026-12-09T03:52:01.0713095Z 4f4fb700ef54: Pull complete
+2026-12-09T03:52:01.0734804Z bdfa679b8853: Pull complete
+2026-12-09T03:52:01.0863452Z 5d1201b59587: Pull complete
+2026-12-09T03:52:01.0901285Z d62dc27e0abd: Pull complete
+2026-12-09T03:52:01.0915417Z 94673a336890: Pull complete
+2026-12-09T03:52:01.0944629Z 49e30b9de785: Pull complete
+2026-12-09T03:52:02.7828192Z 225d49f06b31: Pull complete
+2026-12-09T03:52:03.0720158Z 585a37dd2ff3: Pull complete
+2026-12-09T03:52:03.0732546Z 03b4a5a08121: Pull complete
+2026-12-09T03:52:03.0769364Z 4daaf3f33148: Pull complete
+2026-12-09T03:52:03.0790556Z 425333ba0ad4: Pull complete
+2026-12-09T03:52:03.0804688Z de1ac0a49583: Pull complete
+2026-12-09T03:52:03.0813637Z cc245033826d: Pull complete
+2026-12-09T03:52:03.0828494Z 30fc3c614b48: Pull complete
+2026-12-09T03:52:03.0847025Z a146975d2433: Pull complete
+2026-12-09T03:52:03.0874672Z 885fbf6326ca: Pull complete
+2026-12-09T03:52:03.0888157Z 313bf7c2be6a: Pull complete
+2026-12-09T03:52:03.1085377Z b9c515a22848: Pull complete
+2026-12-09T03:52:03.1086692Z Digest: sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+2026-12-09T03:52:03.1087809Z Status: Downloaded newer image for ghcr.io/zaproxy/zaproxy:stable
+2026-12-09T03:52:05.8811716Z 8a9b088bc8bfe4387f53e1bfdcb1a392a7d82f311cab2a7b466e5472952a50ab
+2026-12-09T03:52:16.1477701Z OWASP ZAP is ready
+2026-12-09T03:52:16.3557125Z Spider progress: 0%
+2026-12-09T03:52:18.4065616Z Spider progress: 100%
+2026-12-09T03:52:18.5175039Z Active scan progress: 0%
+2026-12-09T03:52:21.0352597Z Active scan progress: 35%
+2026-12-09T03:52:23.1261220Z Active scan progress: 35%
+2026-12-09T03:52:25.2046797Z Active scan progress: 35%
+2026-12-09T03:52:27.2614478Z Active scan progress: 35%
+2026-12-09T03:52:29.3317380Z Active scan progress: 35%
+2026-12-09T03:52:31.3907010Z Active scan progress: 35%
+2026-12-09T03:52:33.4395603Z Active scan progress: 35%
+2026-12-09T03:52:35.5227305Z Active scan progress: 35%
+2026-12-09T03:52:37.5757239Z Active scan progress: 35%
+2026-12-09T03:52:39.6290254Z Active scan progress: 35%
+2026-12-09T03:52:41.6630985Z Active scan progress: 35%
+2026-12-09T03:52:43.6885790Z Active scan progress: 35%
+2026-12-09T03:52:45.7152251Z Active scan progress: 35%
+2026-12-09T03:52:47.7424398Z Active scan progress: 35%
+2026-12-09T03:52:49.7672936Z Active scan progress: 35%
+2026-12-09T03:52:51.8115635Z Active scan progress: 35%
+2026-12-09T03:52:53.8502170Z Active scan progress: 35%
+2026-12-09T03:52:55.8852853Z Active scan progress: 35%
+2026-12-09T03:52:57.9289126Z Active scan progress: 35%
+2026-12-09T03:52:59.9652326Z Active scan progress: 35%
+2026-12-09T03:53:02.0009907Z Active scan progress: 35%
+2026-12-09T03:53:04.0258899Z Active scan progress: 35%
+2026-12-09T03:53:06.0509532Z Active scan progress: 35%
+2026-12-09T03:53:08.0769746Z Active scan progress: 35%
+2026-12-09T03:53:10.1031368Z Active scan progress: 35%
+2026-12-09T03:53:12.1300232Z Active scan progress: 35%
+2026-12-09T03:53:14.1549325Z Active scan progress: 35%
+2026-12-09T03:53:16.1806564Z Active scan progress: 35%
+2026-12-09T03:53:18.2058595Z Active scan progress: 35%
+2026-12-09T03:53:20.2304478Z Active scan progress: 35%
+2026-12-09T03:53:22.2766151Z Active scan progress: 35%
+2026-12-09T03:53:24.3027166Z Active scan progress: 35%
+2026-12-09T03:53:26.3279372Z Active scan progress: 35%
+2026-12-09T03:53:28.3526024Z Active scan progress: 35%
+2026-12-09T03:53:30.3794298Z Active scan progress: 35%
+2026-12-09T03:53:32.4045736Z Active scan progress: 35%
+2026-12-09T03:53:34.4296718Z Active scan progress: 35%
+2026-12-09T03:53:36.4546771Z Active scan progress: 35%
+2026-12-09T03:53:38.4805526Z Active scan progress: 35%
+2026-12-09T03:53:40.5068608Z Active scan progress: 35%
+2026-12-09T03:53:42.5317311Z Active scan progress: 35%
+2026-12-09T03:53:44.5571874Z Active scan progress: 35%
+2026-12-09T03:53:46.5824807Z Active scan progress: 35%
+2026-12-09T03:53:48.6076674Z Active scan progress: 35%
+2026-12-09T03:53:50.6320993Z Active scan progress: 35%
+2026-12-09T03:53:52.6570811Z Active scan progress: 35%
+2026-12-09T03:53:54.6947781Z Active scan progress: 35%
+2026-12-09T03:53:56.7260160Z Active scan progress: 35%
+2026-12-09T03:53:58.7783382Z Active scan progress: 94%
+2026-12-09T03:54:00.8073820Z Active scan progress: 100%
+2026-12-09T03:54:01.3247626Z {"alertsSummary":{"High":2,"Low":13,"Medium":14,"Informational":12}}
+2026-12-09T03:54:01.5437461Z zap
+
+
+===== 8_SAST Static Analysis (SonarQube).txt =====
+﻿2026-12-09T03:54:01.5512246Z ##[group]Run docker run -d --name sonarqube -p 9000:9000 \
+2026-12-09T03:54:01.5512735Z [36;1mdocker run -d --name sonarqube -p 9000:9000 \[0m
+2026-12-09T03:54:01.5513092Z [36;1m  -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true \[0m
+2026-12-09T03:54:01.5513406Z [36;1m  sonarqube:lts-community[0m
+2026-12-09T03:54:01.5513650Z [36;1m[0m
+2026-12-09T03:54:01.5513838Z [36;1mfor i in $(seq 1 90); do[0m
+2026-12-09T03:54:01.5514509Z [36;1m  STATUS=$(curl -sf http://127.0.0.1:9000/api/system/status | python3 -c "import sys,json; print(json.load(sys.stdin).get('status',''))" 2>/dev/null || echo "")[0m
+2026-12-09T03:54:01.5515220Z [36;1m  echo "SonarQube status ($i): $STATUS"[0m
+2026-12-09T03:54:01.5515698Z [36;1m  [ "$STATUS" = "UP" ] && break[0m
+2026-12-09T03:54:01.5516311Z [36;1m  sleep 2[0m
+2026-12-09T03:54:01.5516534Z [36;1mdone[0m
+2026-12-09T03:54:01.5516720Z [36;1m[0m
+2026-12-09T03:54:01.5517229Z [36;1mcurl -sf -u admin:admin -X POST "http://127.0.0.1:9000/api/projects/create?project=devops-lab6&name=DevOps+Lab+6" > /dev/null[0m
+2026-12-09T03:54:01.5518322Z [36;1mexport SONAR_TOKEN=$(curl -sf -u admin:admin -X POST "http://127.0.0.1:9000/api/user_tokens/generate?name=ci-token" | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")[0m
+2026-12-09T03:54:01.5519049Z [36;1m[0m
+2026-12-09T03:54:01.5519246Z [36;1mdocker run --rm --network host \[0m
+2026-12-09T03:54:01.5519658Z [36;1m  -v "/home/runner/work/lab6-devops-testing/lab6-devops-testing:/usr/src" \[0m
+2026-12-09T03:54:01.5520083Z [36;1m  sonarsource/sonar-scanner-cli \[0m
+2026-12-09T03:54:01.5520388Z [36;1m  -Dsonar.projectKey=devops-lab6 \[0m
+2026-12-09T03:54:01.5520737Z [36;1m  -Dsonar.projectName="DevOps Lab 6 — Student API" \[0m
+2026-12-09T03:54:01.5521087Z [36;1m  -Dsonar.sources=server.js \[0m
+2026-12-09T03:54:01.5521397Z [36;1m  -Dsonar.host.url=http://127.0.0.1:9000 \[0m
+2026-12-09T03:54:01.5521714Z [36;1m  -Dsonar.login="$SONAR_TOKEN"[0m
+2026-12-09T03:54:01.5521968Z [36;1m[0m
+2026-12-09T03:54:01.5522159Z [36;1mfor i in $(seq 1 30); do[0m
+2026-12-09T03:54:01.5523005Z [36;1m  TASK_STATE=$(curl -sf -u "$SONAR_TOKEN:" "http://127.0.0.1:9000/api/ce/component?component=devops-lab6" | python3 -c "import sys,json; d=json.load(sys.stdin); cur=d.get('current') or {}; print(cur.get('status','PENDING'))")[0m
+2026-12-09T03:54:01.5523915Z [36;1m  echo "SonarQube CE task: $TASK_STATE"[0m
+2026-12-09T03:54:01.5524230Z [36;1m  [ "$TASK_STATE" = "SUCCESS" ] && break[0m
+2026-12-09T03:54:01.5524502Z [36;1m  sleep 2[0m
+2026-12-09T03:54:01.5524698Z [36;1mdone[0m
+2026-12-09T03:54:01.5524880Z [36;1m[0m
+2026-12-09T03:54:01.5525070Z [36;1mpython3 - << 'PYEOF'[0m
+2026-12-09T03:54:01.5525349Z [36;1mimport json, os, urllib.request, base64[0m
+2026-12-09T03:54:01.5525623Z [36;1m[0m
+2026-12-09T03:54:01.5525823Z [36;1mtoken = os.environ['SONAR_TOKEN'][0m
+2026-12-09T03:54:01.5526453Z [36;1mauth = base64.b64encode((token + ':').encode()).decode()[0m
+2026-12-09T03:54:01.5526794Z [36;1mdef get(url):[0m
+2026-12-09T03:54:01.5527164Z [36;1m  req = urllib.request.Request(url, headers={'Authorization': 'Basic ' + auth})[0m
+2026-12-09T03:54:01.5527611Z [36;1m  with urllib.request.urlopen(req) as r:[0m
+2026-12-09T03:54:01.5527927Z [36;1m    return json.loads(r.read().decode())[0m
+2026-12-09T03:54:01.5528199Z [36;1m[0m
+2026-12-09T03:54:01.5528892Z [36;1mmeasures = get('http://127.0.0.1:9000/api/measures/component?component=devops-lab6&metricKeys=bugs,vulnerabilities,code_smells,security_hotspots,duplicated_lines_density,ncloc')[0m
+2026-12-09T03:54:01.5529820Z [36;1missues = get('http://127.0.0.1:9000/api/issues/search?componentKeys=devops-lab6&ps=50')[0m
+2026-12-09T03:54:01.5530419Z [36;1mhotspots = get('http://127.0.0.1:9000/api/hotspots/search?projectKey=devops-lab6&ps=50')[0m
+2026-12-09T03:54:01.5530971Z [36;1mreport = {'measures': measures, 'issues': issues, 'hotspots': hotspots}[0m
+2026-12-09T03:54:01.5531440Z [36;1mwith open('sonar-report.json', 'w', encoding='utf-8') as f:[0m
+2026-12-09T03:54:01.5531844Z [36;1m  json.dump(report, f, indent=2, ensure_ascii=False)[0m
+2026-12-09T03:54:01.5532548Z [36;1mprint('Measures:', json.dumps(measures.get('component', {}).get('measures', []), indent=2))[0m
+2026-12-09T03:54:01.5533225Z [36;1mprint('Issues count:', issues.get('total', 0), 'Hotspots count:', hotspots.get('paging', {}).get('total', 0))[0m
+2026-12-09T03:54:01.5533708Z [36;1mPYEOF[0m
+2026-12-09T03:54:01.5533914Z [36;1mdocker rm -f sonarqube[0m
+2026-12-09T03:54:01.5565536Z shell: /usr/bin/bash -e {0}
+2026-12-09T03:54:01.5565804Z ##[endgroup]
+2026-12-09T03:54:01.5756235Z Unable to find image 'sonarqube:lts-community' locally
+2026-12-09T03:54:01.8214420Z lts-community: Pulling from library/sonarqube
+2026-12-09T03:54:01.9188567Z 1df735f481ad: Pulling fs layer
+2026-12-09T03:54:01.9192569Z c7ad1fe61e07: Pulling fs layer
+2026-12-09T03:54:01.9193254Z e24a8b9e652f: Pulling fs layer
+2026-12-09T03:54:01.9193664Z f3929ce9ef98: Pulling fs layer
+2026-12-09T03:54:01.9194836Z 4f4fb700ef54: Pulling fs layer
+2026-12-09T03:54:01.9195189Z 5d5a1fad7028: Pulling fs layer
+2026-12-09T03:54:01.9195614Z eb27e3a98da1: Pulling fs layer
+2026-12-09T03:54:01.9196193Z 60d98d907669: Pulling fs layer
+2026-12-09T03:54:01.9818325Z 5d5a1fad7028: Download complete
+2026-12-09T03:54:01.9819532Z c7ad1fe61e07: Download complete
+2026-12-09T03:54:01.9825331Z 4f4fb700ef54: Already exists
+2026-12-09T03:54:01.9827592Z 1df735f481ad: Download complete
+2026-12-09T03:54:02.0803508Z ce2bd68be4fc: Download complete
+2026-12-09T03:54:02.1829599Z 60d98d907669: Download complete
+2026-12-09T03:54:02.1835122Z 600f318704dc: Download complete
+2026-12-09T03:54:02.2805707Z e24a8b9e652f: Download complete
+2026-12-09T03:54:02.3817536Z f3929ce9ef98: Download complete
+2026-12-09T03:54:03.6789791Z eb27e3a98da1: Download complete
+2026-12-09T03:54:03.6878051Z 60d98d907669: Pull complete
+2026-12-09T03:54:04.1870569Z e24a8b9e652f: Pull complete
+2026-12-09T03:54:04.7804878Z 5d5a1fad7028: Pull complete
+2026-12-09T03:54:04.7861323Z 1df735f481ad: Pull complete
+2026-12-09T03:54:04.7872873Z f3929ce9ef98: Pull complete
+2026-12-09T03:54:06.1389588Z c7ad1fe61e07: Pull complete
+2026-12-09T03:54:06.1400060Z 4f4fb700ef54: Pull complete
+2026-12-09T03:54:06.1410606Z eb27e3a98da1: Pull complete
+2026-12-09T03:54:06.1411590Z Digest: sha256:f709975ab31d2d08f5a3ae2dc73a31ee011afc8cf28845082c17c55d45df9df5
+2026-12-09T03:54:06.1412734Z Status: Downloaded newer image for sonarqube:lts-community
+2026-12-09T03:54:07.4520580Z e002705523c61169ee980154f0b6636eb40bafbb35d03aa1a0e4a9a2ee8898fe
+2026-12-09T03:54:07.9017529Z SonarQube status (1): 
+2026-12-09T03:54:10.0417093Z SonarQube status (2): 
+2026-12-09T03:54:12.1687162Z SonarQube status (3): 
+2026-12-09T03:54:17.9438278Z SonarQube status (4): STARTING
+2026-12-09T03:54:19.9867395Z SonarQube status (5): STARTING
+2026-12-09T03:54:22.0417635Z SonarQube status (6): STARTING
+2026-12-09T03:54:24.0830480Z SonarQube status (7): STARTING
+2026-12-09T03:54:26.1308583Z SonarQube status (8): STARTING
+2026-12-09T03:54:28.1705741Z SonarQube status (9): STARTING
+2026-12-09T03:54:30.2082954Z SonarQube status (10): STARTING
+2026-12-09T03:54:32.2520098Z SonarQube status (11): STARTING
+2026-12-09T03:54:34.3037478Z SonarQube status (12): STARTING
+2026-12-09T03:54:36.3691573Z SonarQube status (13): STARTING
+2026-12-09T03:54:38.4298419Z SonarQube status (14): STARTING
+2026-12-09T03:54:40.4646790Z SonarQube status (15): STARTING
+2026-12-09T03:54:42.5267140Z SonarQube status (16): STARTING
+2026-12-09T03:54:44.5698362Z SonarQube status (17): UP
+2026-12-09T03:54:45.5038952Z Unable to find image 'sonarsource/sonar-scanner-cli:latest' locally
+2026-12-09T03:54:45.6307721Z latest: Pulling from sonarsource/sonar-scanner-cli
+2026-12-09T03:54:45.7938550Z 4f4fb700ef54: Pulling fs layer
+2026-12-09T03:54:45.7939493Z 48c7a3aa33f8: Pulling fs layer
+2026-12-09T03:54:45.7940382Z 9e3b37b567ba: Pulling fs layer
+2026-12-09T03:54:45.7941531Z 4d70bf08597b: Pulling fs layer
+2026-12-09T03:54:45.7942452Z a90054572227: Pulling fs layer
+2026-12-09T03:54:45.7943214Z 289e4f4e5f22: Pulling fs layer
+2026-12-09T03:54:45.7949843Z 71cb89d1756d: Pulling fs layer
+2026-12-09T03:54:45.8119497Z 4f4fb700ef54: Already exists
+2026-12-09T03:54:45.8177812Z 4f4fb700ef54: Pull complete
+2026-12-09T03:54:45.9144228Z a90054572227: Download complete
+2026-12-09T03:54:45.9161009Z 71cb89d1756d: Download complete
+2026-12-09T03:54:46.0115373Z 4d70bf08597b: Download complete
+2026-12-09T03:54:46.5117345Z 48c7a3aa33f8: Download complete
+2026-12-09T03:54:47.4098596Z 289e4f4e5f22: Download complete
+2026-12-09T03:54:47.9078042Z 9e3b37b567ba: Download complete
+2026-12-09T03:54:49.2153833Z 48c7a3aa33f8: Pull complete
+2026-12-09T03:54:50.8093609Z a90054572227: Pull complete
+2026-12-09T03:54:50.8106581Z 4d70bf08597b: Pull complete
+2026-12-09T03:54:50.8124781Z 9e3b37b567ba: Pull complete
+2026-12-09T03:54:54.3943854Z 71cb89d1756d: Pull complete
+2026-12-09T03:54:54.3957899Z 289e4f4e5f22: Pull complete
+2026-12-09T03:54:54.3959071Z Digest: sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84
+2026-12-09T03:54:54.3960694Z Status: Downloaded newer image for sonarsource/sonar-scanner-cli:latest
+2026-12-09T03:54:57.3859230Z 03:54:57.383 INFO  Scanner configuration file: /opt/sonar-scanner/conf/sonar-scanner.properties
+2026-12-09T03:54:57.3863960Z 03:54:57.386 INFO  Project root configuration file: /usr/src/sonar-project.properties
+2026-12-09T03:54:57.4012097Z 03:54:57.400 INFO  SonarScanner CLI 8.5.0.16571
+2026-12-09T03:54:57.4059286Z 03:54:57.405 INFO  Linux 7.0.0-1020-azure amd64
+2026-12-09T03:54:58.3743779Z 03:54:58.373 INFO  Communicating with SonarQube Server 9.9.8.100196
+2026-12-09T03:54:59.2202226Z 03:54:59.219 INFO  Load global settings
+2026-12-09T03:54:59.2940063Z 03:54:59.293 INFO  Load global settings (done) | time=75ms
+2026-12-09T03:54:59.2954921Z 03:54:59.295 INFO  Server id: 147B411E-AaJY8BEF8iEPAsCOYrbY
+2026-12-09T03:54:59.3011840Z 03:54:59.300 INFO  User cache: /opt/sonar-scanner/.sonar/cache
+2026-12-09T03:54:59.3057151Z 03:54:59.304 INFO  Load/download plugins
+2026-12-09T03:54:59.3057879Z 03:54:59.304 INFO  Load plugins index
+2026-12-09T03:54:59.3583431Z 03:54:59.357 INFO  Load plugins index (done) | time=53ms
+2026-12-09T03:55:00.6072415Z 03:55:00.606 INFO  Load/download plugins (done) | time=1302ms
+2026-12-09T03:55:01.0757277Z 03:55:01.073 INFO  Process project properties
+2026-12-09T03:55:01.0804466Z 03:55:01.079 INFO  Process project properties (done) | time=6ms
+2026-12-09T03:55:01.0833629Z 03:55:01.083 INFO  Execute project builders
+2026-12-09T03:55:01.0841983Z 03:55:01.083 INFO  Execute project builders (done) | time=0ms
+2026-12-09T03:55:01.0871977Z 03:55:01.086 INFO  Project key: devops-lab6
+2026-12-09T03:55:01.0883187Z 03:55:01.087 INFO  Base dir: /usr/src
+2026-12-09T03:55:01.0884418Z 03:55:01.087 INFO  Working dir: /tmp/.scannerwork
+2026-12-09T03:55:01.0948399Z 03:55:01.093 INFO  Load project settings for component key: 'devops-lab6'
+2026-12-09T03:55:01.1319463Z 03:55:01.130 INFO  Load project settings for component key: 'devops-lab6' (done) | time=37ms
+2026-12-09T03:55:01.2347703Z 03:55:01.234 INFO  Load quality profiles
+2026-12-09T03:55:01.3207924Z 03:55:01.318 INFO  Load quality profiles (done) | time=84ms
+2026-12-09T03:55:01.3428844Z 03:55:01.342 INFO  Load active rules
+2026-12-09T03:55:03.7907213Z 03:55:03.787 INFO  Load active rules (done) | time=2445ms
+2026-12-09T03:55:03.7946903Z 03:55:03.793 INFO  Load analysis cache
+2026-12-09T03:55:03.8048285Z 03:55:03.802 INFO  Load analysis cache (404) | time=9ms
+2026-12-09T03:55:03.8872799Z 03:55:03.886 INFO  Load project repositories
+2026-12-09T03:55:03.9327763Z 03:55:03.931 INFO  Load project repositories (done) | time=42ms
+2026-12-09T03:55:03.9678969Z 03:55:03.967 INFO  Indexing files...
+2026-12-09T03:55:03.9697883Z 03:55:03.967 INFO  Project configuration:
+2026-12-09T03:55:03.9699558Z 03:55:03.968 INFO    Excluded sources: node_modules/**, newman-report.json, zap-report.html, screenshots/**
+2026-12-09T03:55:04.1090825Z 03:55:04.106 INFO  1 file indexed
+2026-12-09T03:55:04.1137322Z 03:55:04.106 INFO  0 files ignored because of inclusion/exclusion patterns
+2026-12-09T03:55:04.1139375Z 03:55:04.106 INFO  0 files ignored because of scm ignore settings
+2026-12-09T03:55:04.1158043Z 03:55:04.108 INFO  Quality profile for js: Sonar way
+2026-12-09T03:55:04.1197811Z 03:55:04.108 INFO  ------------- Run sensors on module DevOps Lab 6 — Student API
+2026-12-09T03:55:04.1940443Z 03:55:04.192 INFO  Load metrics repository
+2026-12-09T03:55:04.2408886Z 03:55:04.238 INFO  Load metrics repository (done) | time=46ms
+2026-12-09T03:55:05.6200214Z 03:55:05.619 INFO  Sensor JaCoCo XML Report Importer [jacoco]
+2026-12-09T03:55:05.6211178Z 03:55:05.620 INFO  'sonar.coverage.jacoco.xmlReportPaths' is not defined. Using default locations: target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,build/reports/jacoco/test/jacocoTestReport.xml
+2026-12-09T03:55:05.6218769Z 03:55:05.621 INFO  No report imported, no coverage information will be imported by JaCoCo XML Report Importer
+2026-12-09T03:55:05.6221310Z 03:55:05.621 INFO  Sensor JaCoCo XML Report Importer [jacoco] (done) | time=2ms
+2026-12-09T03:55:05.6222619Z 03:55:05.621 INFO  Sensor JavaScript analysis [javascript]
+2026-12-09T03:55:09.6466328Z 03:55:09.646 WARN  Node.js version 22 is not recommended, you might experience issues. Please use a recommended version of Node.js [16, 18]
+2026-12-09T03:55:09.6617426Z 03:55:09.658 INFO  1 source file to be analyzed
+2026-12-09T03:55:10.5727471Z 03:55:10.571 INFO  1/1 source file has been analyzed
+2026-12-09T03:55:10.5728496Z 03:55:10.571 INFO  Hit the cache for 0 out of 1
+2026-12-09T03:55:10.5737750Z 03:55:10.572 INFO  Miss the cache for 1 out of 1: ANALYSIS_MODE_INELIGIBLE [1/1]
+2026-12-09T03:55:10.5739228Z 03:55:10.572 INFO  Sensor JavaScript analysis [javascript] (done) | time=4951ms
+2026-12-09T03:55:10.5745605Z 03:55:10.573 INFO  Sensor TypeScript analysis [javascript]
+2026-12-09T03:55:10.5750572Z 03:55:10.574 INFO  No input files found for analysis
+2026-12-09T03:55:10.5752984Z 03:55:10.574 INFO  Hit the cache for 0 out of 0
+2026-12-09T03:55:10.5754014Z 03:55:10.574 INFO  Miss the cache for 0 out of 0
+2026-12-09T03:55:10.5758627Z 03:55:10.575 INFO  Sensor TypeScript analysis [javascript] (done) | time=2ms
+2026-12-09T03:55:10.5761556Z 03:55:10.575 INFO  Sensor CSS Rules [javascript]
+2026-12-09T03:55:10.5764366Z 03:55:10.575 INFO  No CSS, PHP, HTML or VueJS files are found in the project. CSS analysis is skipped.
+2026-12-09T03:55:10.5765813Z 03:55:10.575 INFO  Sensor CSS Rules [javascript] (done) | time=0ms
+2026-12-09T03:55:10.5767143Z 03:55:10.576 INFO  Sensor C# Project Type Information [csharp]
+2026-12-09T03:55:10.5770283Z 03:55:10.576 INFO  Sensor C# Project Type Information [csharp] (done) | time=0ms
+2026-12-09T03:55:10.5772776Z 03:55:10.576 INFO  Sensor C# Analysis Log [csharp]
+2026-12-09T03:55:10.5886609Z 03:55:10.588 INFO  Sensor C# Analysis Log [csharp] (done) | time=12ms
+2026-12-09T03:55:10.5889692Z 03:55:10.588 INFO  Sensor C# Properties [csharp]
+2026-12-09T03:55:10.5890983Z 03:55:10.588 INFO  Sensor C# Properties [csharp] (done) | time=0ms
+2026-12-09T03:55:10.5892067Z 03:55:10.588 INFO  Sensor HTML [web]
+2026-12-09T03:55:10.5916662Z 03:55:10.591 INFO  Sensor HTML [web] (done) | time=3ms
+2026-12-09T03:55:10.5918469Z 03:55:10.591 INFO  Sensor TextAndSecretsSensor [text]
+2026-12-09T03:55:10.5997287Z 03:55:10.599 INFO  1 source file to be analyzed
+2026-12-09T03:55:10.6162683Z 03:55:10.615 INFO  1/1 source file has been analyzed
+2026-12-09T03:55:10.6164894Z 03:55:10.615 INFO  Sensor TextAndSecretsSensor [text] (done) | time=24ms
+2026-12-09T03:55:10.6166788Z 03:55:10.615 INFO  Sensor VB.NET Project Type Information [vbnet]
+2026-12-09T03:55:10.6170344Z 03:55:10.616 INFO  Sensor VB.NET Project Type Information [vbnet] (done) | time=1ms
+2026-12-09T03:55:10.6176888Z 03:55:10.617 INFO  Sensor VB.NET Analysis Log [vbnet]
+2026-12-09T03:55:10.6290755Z 03:55:10.628 INFO  Sensor VB.NET Analysis Log [vbnet] (done) | time=11ms
+2026-12-09T03:55:10.6292997Z 03:55:10.628 INFO  Sensor VB.NET Properties [vbnet]
+2026-12-09T03:55:10.6294719Z 03:55:10.628 INFO  Sensor VB.NET Properties [vbnet] (done) | time=0ms
+2026-12-09T03:55:10.6296454Z 03:55:10.628 INFO  Sensor IaC Docker Sensor [iac]
+2026-12-09T03:55:10.6317501Z 03:55:10.631 INFO  0 source files to be analyzed
+2026-12-09T03:55:10.6844536Z 03:55:10.683 INFO  0/0 source files have been analyzed
+2026-12-09T03:55:10.6847230Z 03:55:10.684 INFO  Sensor IaC Docker Sensor [iac] (done) | time=55ms
+2026-12-09T03:55:10.6871984Z 03:55:10.686 INFO  ------------- Run sensors on project
+2026-12-09T03:55:10.7392922Z 03:55:10.738 INFO  Sensor Analysis Warnings import [csharp]
+2026-12-09T03:55:10.7401672Z 03:55:10.739 INFO  Sensor Analysis Warnings import [csharp] (done) | time=1ms
+2026-12-09T03:55:10.7402897Z 03:55:10.739 INFO  Sensor Zero Coverage Sensor
+2026-12-09T03:55:10.7468251Z 03:55:10.746 INFO  Sensor Zero Coverage Sensor (done) | time=7ms
+2026-12-09T03:55:10.7497170Z 03:55:10.749 INFO  SCM Publisher SCM provider for this project is: git
+2026-12-09T03:55:10.7506305Z 03:55:10.750 INFO  SCM Publisher 1 source file to be analyzed
+2026-12-09T03:55:10.7537939Z 03:55:10.753 WARN  Shallow clone detected, no blame information will be provided. You can convert to non-shallow with 'git fetch --unshallow'.
+2026-12-09T03:55:10.7560018Z 03:55:10.755 INFO  SCM Publisher 0/1 source files have been analyzed (done) | time=5ms
+2026-12-09T03:55:10.7561780Z 03:55:10.755 WARN  Missing blame information for the following files:
+2026-12-09T03:55:10.7564714Z 03:55:10.756 WARN    * server.js
+2026-12-09T03:55:10.7567246Z 03:55:10.756 WARN  This may lead to missing/broken features in SonarQube
+2026-12-09T03:55:10.7599929Z 03:55:10.759 INFO  CPD Executor Calculating CPD for 1 file
+2026-12-09T03:55:10.7662086Z 03:55:10.765 INFO  CPD Executor CPD calculation finished (done) | time=5ms
+2026-12-09T03:55:10.8324664Z 03:55:10.831 INFO  Analysis report generated in 64ms, dir size=133.4 kB
+2026-12-09T03:55:10.8454702Z 03:55:10.845 INFO  Analysis report compressed in 12ms, zip size=23.1 kB
+2026-12-09T03:55:10.9058004Z 03:55:10.905 INFO  Analysis report uploaded in 60ms
+2026-12-09T03:55:10.9072549Z 03:55:10.906 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://127.0.0.1:9000/dashboard?id=devops-lab6
+2026-12-09T03:55:10.9074137Z 03:55:10.906 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+2026-12-09T03:55:10.9075627Z 03:55:10.906 INFO  More about the report processing at http://127.0.0.1:9000/api/ce/task?id=AaJY8OCw8iEPAsCOY1Uv
+2026-12-09T03:55:11.6219822Z 03:55:11.621 INFO  Analysis total time: 10.896 s
+2026-12-09T03:55:11.6235267Z 03:55:11.623 INFO  EXECUTION SUCCESS
+2026-12-09T03:55:11.6239457Z 03:55:11.623 INFO  Total time: 14.243s
+2026-12-09T03:55:12.1042638Z SonarQube CE task: PENDING
+2026-12-09T03:55:14.1447466Z SonarQube CE task: PENDING
+2026-12-09T03:55:16.1897441Z SonarQube CE task: SUCCESS
+2026-12-09T03:55:16.4275500Z Measures: [
+2026-12-09T03:55:16.4276329Z   {
+2026-12-09T03:55:16.4276943Z     "metric": "vulnerabilities",
+2026-12-09T03:55:16.4277576Z     "value": "0",
+2026-12-09T03:55:16.4278119Z     "bestValue": true
+2026-12-09T03:55:16.4278660Z   },
+2026-12-09T03:55:16.4279119Z   {
+2026-12-09T03:55:16.4279626Z     "metric": "security_hotspots",
+2026-12-09T03:55:16.4280229Z     "value": "2",
+2026-12-09T03:55:16.4280739Z     "bestValue": false
+2026-12-09T03:55:16.4281241Z   },
+2026-12-09T03:55:16.4281691Z   {
+2026-12-09T03:55:16.4282228Z     "metric": "duplicated_lines_density",
+2026-12-09T03:55:16.4282876Z     "value": "0.0",
+2026-12-09T03:55:16.4283423Z     "bestValue": true
+2026-12-09T03:55:16.4283954Z   },
+2026-12-09T03:55:16.4284409Z   {
+2026-12-09T03:55:16.4284924Z     "metric": "code_smells",
+2026-12-09T03:55:16.4285521Z     "value": "0",
+2026-12-09T03:55:16.4286267Z     "bestValue": true
+2026-12-09T03:55:16.4286858Z   },
+2026-12-09T03:55:16.4287325Z   {
+2026-12-09T03:55:16.4287816Z     "metric": "bugs",
+2026-12-09T03:55:16.4288359Z     "value": "0",
+2026-12-09T03:55:16.4288901Z     "bestValue": true
+2026-12-09T03:55:16.4289423Z   },
+2026-12-09T03:55:16.4289880Z   {
+2026-12-09T03:55:16.4290372Z     "metric": "ncloc",
+2026-12-09T03:55:16.4298574Z     "value": "66"
+2026-12-09T03:55:16.4298916Z   }
+2026-12-09T03:55:16.4299210Z ]
+2026-12-09T03:55:16.4299614Z Issues count: 0 Hotspots count: 2
+2026-12-09T03:55:16.7243549Z sonarqube
