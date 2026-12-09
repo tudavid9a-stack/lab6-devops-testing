@@ -112,7 +112,7 @@ jobs:
             -Dsonar.projectName="DevOps Lab 6 — Student API" \
             -Dsonar.sources=server.js \
             -Dsonar.host.url=http://127.0.0.1:9000 \
-            -Dsonar.token="$SONAR_TOKEN"
+            -Dsonar.login="$SONAR_TOKEN"
 
           for i in $(seq 1 30); do
             TASK_STATE=$(curl -sf -u "$SONAR_TOKEN:" "http://127.0.0.1:9000/api/ce/component?component=devops-lab6" | python3 -c "import sys,json; d=json.load(sys.stdin); cur=d.get('current') or {}; print(cur.get('status','PENDING'))")
